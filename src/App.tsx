@@ -1,5 +1,9 @@
 import { formatNumber } from './format'
-import { OrderBookEngine, type OrderBookPayload } from './mergeOrderBook'
+import {
+  OrderBookEngine,
+  shouldAcceptPayload,
+  type OrderBookPayload,
+} from './mergeOrderBook'
 
 export default function App() {
   const engine = new OrderBookEngine()
@@ -44,6 +48,12 @@ export default function App() {
 
         <div className="mt-3 rounded bg-[#111826] px-3 py-2 text-sm">
           Mid Price: {view.midPrice !== null ? formatNumber(view.midPrice) : '—'}
+        </div>
+        <div className="mt-2 rounded bg-[#111826] px-3 py-2 text-sm">
+          Seq check（last=1）: {shouldAcceptPayload(delta, 1) ? 'accept' : 'reject'}
+          {' / '}
+          Seq check（last=99）:{' '}
+          {shouldAcceptPayload(delta, 99) ? 'accept' : 'reject'}
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">

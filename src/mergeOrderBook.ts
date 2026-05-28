@@ -23,6 +23,16 @@ export type OrderBookView = {
 
 const DISPLAY_LEVELS = 8
 
+/** snapshot 一律接受；delta 須 prevSeqNum 接續本地 lastSeqNum */
+export function shouldAcceptPayload(
+  payload: OrderBookPayload,
+  lastSeqNum: number | null,
+): boolean {
+  if (payload.type === 'snapshot') return true
+  if (lastSeqNum === null) return false
+  return payload.prevSeqNum === lastSeqNum
+}
+
 function applyQuotes(map: Map<string, string>, quotes: QuoteTuple[]) {
   for (const [price, size] of quotes) {
     if (parseFloat(size) === 0) {

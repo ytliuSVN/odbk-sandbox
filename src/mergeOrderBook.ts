@@ -11,11 +11,14 @@ export type OrderBookPayload = {
 export type DisplayRow = {
   price: string
   size: string
+  total: number
+  depthPercent: number
 }
 
 export type OrderBookView = {
   bids: DisplayRow[]
   asks: DisplayRow[]
+  midPrice: number | null
 }
 
 const DISPLAY_LEVELS = 8
@@ -44,9 +47,22 @@ function buildSideRows(
     return side === 'bid' ? pb - pa : pa - pb
   })
 
-  return entries.slice(0, DISPLAY_LEVELS).map(({ price, size }) => ({
-    price,
-    size,
+  const top = entries.slice(0, DISPLAY_LEVELS)
+  let cumulative = 0
+  const withTotals = top.map((entry) => {
+    cumulative += entry.sizeNum
+    return {
+      price: entry.price,
+      size: entry.size,
+      total: cumulative,
+      depthPercent: 0,
+    }
+  })
+
+  const maxTotal = withTotals.at(-1)?.total ?? 0
+  return withTotals.map((row) => ({
+    ...row,
+    depthPercent: maxTotal > 0 ? (row.total / maxTotal) * 100 : 0,
   }))
 }
 
@@ -66,9 +82,17 @@ export class OrderBookEngine {
   }
 
   getView(): OrderBookView {
+    const bids = buildSideRows(this.bids, 'bid')
+    const asks = buildSideRows(this.asks, 'ask')
+    const bestBid = bids[0] ? parseFloat(bids[0].price) : null
+    const bestAsk = asks[0] ? parseFloat(asks[0].price) : null
+    const midPrice =
+      bestBid !== null && bestAsk !== null ? (bestBid + bestAsk) / 2 : null
+
     return {
-      bids: buildSideRows(this.bids, 'bid'),
-      asks: buildSideRows(this.asks, 'ask'),
+      bids,
+      asks,
+      midPrice,
     }
   }
 }

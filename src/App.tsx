@@ -42,14 +42,22 @@ export default function App() {
     <main className="flex min-h-screen items-center justify-center p-8">
       <div className="w-full max-w-2xl rounded-lg border border-[#2a3b5f] bg-[#182235] p-6">
 
+        <div className="mt-3 rounded bg-[#111826] px-3 py-2 text-sm">
+          Mid Price: {view.midPrice !== null ? formatNumber(view.midPrice) : '—'}
+        </div>
+
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <section>
             <h2 className="text-sm font-medium text-[#8698aa]">Bids</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {view.bids.map((row) => (
-                <li key={`bid-${row.price}`} className="flex justify-between">
+                <li key={`bid-${row.price}`} className="grid grid-cols-4 gap-2">
                   <span>{formatNumber(row.price)}</span>
-                  <span>{formatNumber(row.size)}</span>
+                  <span className="text-right">{formatNumber(row.size)}</span>
+                  <span className="text-right">{formatNumber(row.total)}</span>
+                  <span className="text-right">
+                    {row.depthPercent.toFixed(1)}%
+                  </span>
                 </li>
               ))}
             </ul>
@@ -59,9 +67,13 @@ export default function App() {
             <h2 className="text-sm font-medium text-[#8698aa]">Asks</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {view.asks.map((row) => (
-                <li key={`ask-${row.price}`} className="flex justify-between">
+                <li key={`ask-${row.price}`} className="grid grid-cols-4 gap-2">
                   <span>{formatNumber(row.price)}</span>
-                  <span>{formatNumber(row.size)}</span>
+                  <span className="text-right">{formatNumber(row.size)}</span>
+                  <span className="text-right">{formatNumber(row.total)}</span>
+                  <span className="text-right">
+                    {row.depthPercent.toFixed(1)}%
+                  </span>
                 </li>
               ))}
             </ul>

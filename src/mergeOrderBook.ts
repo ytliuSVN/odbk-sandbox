@@ -13,6 +13,9 @@ export type DisplayRow = {
   size: string
   total: number
   depthPercent: number
+  rowFlash?: boolean
+  sizeFlash?: 'up' | 'down'
+  flashKey?: number
 }
 
 export type OrderBookView = {
@@ -20,6 +23,8 @@ export type OrderBookView = {
   asks: DisplayRow[]
   midPrice: number | null
 }
+
+export type MidTrend = 'up' | 'down' | 'same'
 
 const DISPLAY_LEVELS = 8
 
@@ -105,4 +110,52 @@ export class OrderBookEngine {
       midPrice,
     }
   }
+}
+
+export function applyDisplayHighlights(
+  prev: Map<string, string>,
+  rows: DisplayRow[],
+  flashKeys: Map<string, number>,
+  side: 'bid' | 'ask',
+): DisplayRow[] {
+  if (prev.size === 0) return rows
+
+  const prefix = `${side}:`
+  return rows.map((row) => {
+    const prevSize = prev.get(row.price)
+
+    let rowFlash = false
+    let sizeFlash: 'up' | 'down' | undefined
+
+    if (prevSize === undefined) {
+      rowFlash = true
+    } else if (prevSize !== row.size) {
+      const diff = parseFloat(row.size) - parseFloat(prevSize)
+      if (diff > 0) sizeFlash = 'up'
+      else if (diff < 0) sizeFlash = 'down'
+    }
+
+    if (!rowFlash && !sizeFlash) return row
+
+    const key = `${prefix}${row.price}`
+    const flashKey = (flashKeys.get(key) ?? 0) + 1
+    flashKeys.set(key, flashKey)
+
+    return {
+      ...row,
+      ...(rowFlash ? { rowFlash: true } : {}),
+      ...(sizeFlash ? { sizeFlash } : {}),
+      flashKey,
+    }
+  })
+}
+
+export function getMidTrend(
+  current: number | null,
+  previous: number | null,
+): MidTrend | null {
+  if (current === null || previous === null) return null
+  if (current > previous) return 'up'
+  if (current < previous) return 'down'
+  return 'same'
 }

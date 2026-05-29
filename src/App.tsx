@@ -1,5 +1,9 @@
 import { formatNumber } from './format'
 import {
+  applyDisplayHighlights,
+  getMidTrend,
+  type DisplayRow,
+  type MidTrend,
   OrderBookEngine,
   shouldAcceptPayload,
   type OrderBookPayload,
@@ -42,12 +46,34 @@ export default function App() {
   engine.applyDelta(delta)
   const view = engine.getView()
 
+  const prevBids = new Map<string, string>([
+    ['68000', '1.0'],
+    ['67999.5', '1.1'],
+  ])
+  const flashKeys = new Map<string, number>()
+  const highlightedBids = applyDisplayHighlights(
+    prevBids,
+    view.bids,
+    flashKeys,
+    'bid',
+  )
+
+  const trend = getMidTrend(view.midPrice, 68000.2)
+  const trendText: Record<MidTrend, string> = {
+    up: 'up',
+    down: 'down',
+    same: 'same',
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
       <div className="w-full max-w-2xl rounded-lg border border-[#2a3b5f] bg-[#182235] p-6">
 
         <div className="mt-3 rounded bg-[#111826] px-3 py-2 text-sm">
           Mid Price: {view.midPrice !== null ? formatNumber(view.midPrice) : '—'}
+        </div>
+        <div className="mt-2 rounded bg-[#111826] px-3 py-2 text-sm">
+          Mid Trend（vs 68000.2）: {trend !== null ? trendText[trend] : '—'}
         </div>
         <div className="mt-2 rounded bg-[#111826] px-3 py-2 text-sm">
           Seq check（last=1）: {shouldAcceptPayload(delta, 1) ? 'accept' : 'reject'}
@@ -60,7 +86,7 @@ export default function App() {
           <section>
             <h2 className="text-sm font-medium text-[#8698aa]">Bids</h2>
             <ul className="mt-2 space-y-1 text-sm">
-              {view.bids.map((row) => (
+              {highlightedBids.map((row: DisplayRow) => (
                 <li key={`bid-${row.price}`} className="grid grid-cols-4 gap-2">
                   <span>{formatNumber(row.price)}</span>
                   <span className="text-right">{formatNumber(row.size)}</span>
@@ -71,6 +97,14 @@ export default function App() {
                 </li>
               ))}
             </ul>
+            <div className="mt-2 text-xs text-[#8698aa]">
+              highlight flags:{' '}
+              {highlightedBids
+                .map((row) =>
+                  `${row.price}:${row.rowFlash ? 'row' : row.sizeFlash ?? 'none'}`,
+                )
+                .join(', ')}
+            </div>
           </section>
 
           <section>

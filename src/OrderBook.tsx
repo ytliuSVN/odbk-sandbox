@@ -114,6 +114,29 @@ function QuoteTable({
   )
 }
 
+function LastPriceBanner({
+  lastPriceText,
+  style,
+  className = '',
+}: {
+  lastPriceText: string
+  style: { text: string; bg: string }
+  className?: string
+}) {
+  return (
+    <div
+      className={`rounded-lg px-4 py-3 text-center ${style.bg} ${className}`}
+    >
+      <div className="text-xs text-[#8698aa]">Last Price</div>
+      <div
+        className={`mt-1 text-2xl font-semibold tabular-nums ${style.text}`}
+      >
+        {lastPriceText}
+      </div>
+    </div>
+  )
+}
+
 export default function OrderBook() {
   const [connectKey, setConnectKey] = useState(0)
   const { view, status } = useOrderBook(connectKey)
@@ -158,19 +181,19 @@ export default function OrderBook() {
         </div>
       </header>
 
-      <div
-        className={`mb-4 rounded-lg px-4 py-3 text-center ${lastPriceStyle.bg}`}
-      >
-        <div className="text-xs text-[#8698aa]">Last Price</div>
-        <div
-          className={`mt-1 text-2xl font-semibold tabular-nums ${lastPriceStyle.text}`}
-        >
-          {lastPriceText}
-        </div>
-      </div>
+      <LastPriceBanner
+        lastPriceText={lastPriceText}
+        style={lastPriceStyle}
+        className="mb-4 hidden lg:block"
+      />
 
       <div className="flex flex-col gap-8 lg:flex-row lg:gap-6">
         <QuoteTable title="Asks" rows={view.asks} side="ask" />
+        <LastPriceBanner
+          lastPriceText={lastPriceText}
+          style={lastPriceStyle}
+          className="lg:hidden"
+        />
         <QuoteTable title="Bids" rows={view.bids} side="bid" />
       </div>
     </div>

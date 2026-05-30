@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 import { formatNumber } from './format'
+import type { MidTrend } from './mergeOrderBook'
+import { useLastPrice } from './useLastPrice'
 import { useOrderBook } from './useOrderBook'
 
 const STATUS_LABEL = {
@@ -8,13 +10,39 @@ const STATUS_LABEL = {
   disconnected: '已斷線',
 } as const
 
+const LAST_PRICE_TREND_CLASS: Record<
+  MidTrend,
+  { text: string; bg: string }
+> = {
+  up: {
+    text: 'text-[#00b15d]',
+    bg: 'bg-[rgba(16,186,104,0.12)]',
+  },
+  down: {
+    text: 'text-[#FF5B5A]',
+    bg: 'bg-[rgba(255,90,90,0.12)]',
+  },
+  same: {
+    text: 'text-[#F0F4F8]',
+    bg: 'bg-[rgba(134,152,170,0.12)]',
+  },
+}
+
 export default function App() {
   const [connectKey, setConnectKey] = useState(0)
   const { view, status } = useOrderBook(connectKey)
+  const { lastPrice, trend } = useLastPrice(connectKey)
 
   const reconnect = useCallback(() => {
     setConnectKey((k) => k + 1)
   }, [])
+
+  const lastPriceText =
+    lastPrice !== null ? formatNumber(lastPrice) : '—'
+  const lastPriceStyle =
+    trend !== null
+      ? LAST_PRICE_TREND_CLASS[trend]
+      : { text: 'text-[#F0F4F8]', bg: 'bg-[rgba(134,152,170,0.12)]' }
 
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
@@ -42,6 +70,17 @@ export default function App() {
             >
               重新連線
             </button>
+          </div>
+        </div>
+
+        <div
+          className={`mt-4 rounded-lg px-4 py-3 text-center ${lastPriceStyle.bg}`}
+        >
+          <div className="text-xs text-[#8698aa]">最新成交價 (Last Price)</div>
+          <div
+            className={`mt-1 text-2xl font-semibold tabular-nums ${lastPriceStyle.text}`}
+          >
+            {lastPriceText}
           </div>
         </div>
 

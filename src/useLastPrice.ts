@@ -17,11 +17,16 @@ export function useLastPrice(connectKey: number) {
   const [lastPrice, setLastPrice] = useState<number | null>(null)
   const [trend, setTrend] = useState<MidTrend | null>(null)
   const prevPriceRef = useRef<number | null>(null)
+  const [prevConnectKey, setPrevConnectKey] = useState(connectKey)
+
+  if (connectKey !== prevConnectKey) {
+    setPrevConnectKey(connectKey)
+    setLastPrice(null)
+    setTrend(null)
+  }
 
   useEffect(() => {
     prevPriceRef.current = null
-    setLastPrice(null)
-    setTrend(null)
 
     const ws = new WebSocket(WS_URL)
 

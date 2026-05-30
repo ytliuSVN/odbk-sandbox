@@ -19,20 +19,27 @@ type WsEnvelope = {
   data?: OrderBookPayload
 }
 
+const EMPTY_ORDER_BOOK_VIEW: OrderBookView = {
+  bids: [],
+  asks: [],
+  midPrice: null,
+}
+
 export function useOrderBook(connectKey: number) {
-  const [view, setView] = useState<OrderBookView>({
-    bids: [],
-    asks: [],
-    midPrice: null,
-  })
-  const [status, setStatus] = useState<ConnectionStatus>('disconnected')
+  const [view, setView] = useState(EMPTY_ORDER_BOOK_VIEW)
+  const [status, setStatus] = useState<ConnectionStatus>('connecting')
+  const [prevConnectKey, setPrevConnectKey] = useState(connectKey)
 
   const engineRef = useRef(new OrderBookEngine())
 
+  if (connectKey !== prevConnectKey) {
+    setPrevConnectKey(connectKey)
+    setView(EMPTY_ORDER_BOOK_VIEW)
+    setStatus('connecting')
+  }
+
   useEffect(() => {
     engineRef.current = new OrderBookEngine()
-    setView({ bids: [], asks: [], midPrice: null })
-    setStatus('connecting')
     let engine = engineRef.current
     const ws = new WebSocket(WS_URL)
     let lastSeqNum: number | null = null
@@ -81,7 +88,7 @@ export function useOrderBook(connectKey: number) {
       resetDisplayMemory()
       engine = new OrderBookEngine()
       engineRef.current = engine
-      setView({ bids: [], asks: [], midPrice: null })
+      setView(EMPTY_ORDER_BOOK_VIEW)
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(
           JSON.stringify({

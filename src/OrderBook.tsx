@@ -5,9 +5,9 @@ import { useLastPrice } from './useLastPrice'
 import { useOrderBook, type ConnectionStatus } from './useOrderBook'
 
 const STATUS_LABEL: Record<ConnectionStatus, string> = {
-  connecting: '連線中…',
-  connected: '已連線',
-  disconnected: '已斷線',
+  connecting: 'Connecting…',
+  connected: 'Connected',
+  disconnected: 'Disconnected',
 }
 
 const LAST_PRICE_TREND_CLASS: Record<
@@ -49,16 +49,16 @@ function QuoteTable({
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="text-[#8698aa]">
-            <th className="pb-2 text-left font-medium">價格</th>
-            <th className="pb-2 text-right font-medium">數量</th>
-            <th className="pb-2 text-right font-medium">累計</th>
+            <th className="pb-2 text-left font-medium">Price</th>
+            <th className="pb-2 text-right font-medium">Size</th>
+            <th className="pb-2 text-right font-medium">Total</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
               <td colSpan={3} className="py-6 text-center text-[#8698aa]">
-                等待資料…
+                Waiting for data…
               </td>
             </tr>
           ) : (
@@ -134,8 +134,7 @@ export default function OrderBook() {
     <div className="mx-auto min-h-screen max-w-5xl px-4 py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">BTCPFC 即時深度圖</h1>
-          <p className="mt-1 text-sm text-[#8698aa]">Order Book · from scratch</p>
+          <h1 className="text-xl font-semibold">Order Book - BTCPFC</h1>
         </div>
         <div className="flex items-center gap-3">
           <span
@@ -154,7 +153,7 @@ export default function OrderBook() {
             onClick={reconnect}
             className="rounded border border-[#8698aa] px-3 py-1.5 text-sm text-[#F0F4F8] transition hover:bg-[#1E3059]"
           >
-            重新連線
+            Reconnect
           </button>
         </div>
       </header>
@@ -162,7 +161,7 @@ export default function OrderBook() {
       <div
         className={`mb-4 rounded-lg px-4 py-3 text-center ${lastPriceStyle.bg}`}
       >
-        <div className="text-xs text-[#8698aa]">最新成交價 (Last Price)</div>
+        <div className="text-xs text-[#8698aa]">Last Price</div>
         <div
           className={`mt-1 text-2xl font-semibold tabular-nums ${lastPriceStyle.text}`}
         >
@@ -171,8 +170,8 @@ export default function OrderBook() {
       </div>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:gap-6">
-        <QuoteTable title="賣盤 Asks" rows={view.asks} side="ask" />
-        <QuoteTable title="買盤 Bids" rows={view.bids} side="bid" />
+        <QuoteTable title="Asks" rows={view.asks} side="ask" />
+        <QuoteTable title="Bids" rows={view.bids} side="bid" />
       </div>
     </div>
   )

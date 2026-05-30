@@ -7,3 +7,57 @@ body {
   color: #f0f4f8;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+@keyframes ob-row-flash-green {
+  0% {
+    background-color: rgba(0, 177, 93, 0.5);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes ob-row-flash-red {
+  0% {
+    background-color: rgba(255, 91, 90, 0.5);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes ob-size-flash-green {
+  0% {
+    background-color: rgba(0, 177, 93, 0.5);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes ob-size-flash-red {
+  0% {
+    background-color: rgba(255, 91, 90, 0.5);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.ob-flash-row-bid {
+  animation: ob-row-flash-green 450ms ease-out;
+}
+
+.ob-flash-row-ask {
+  animation: ob-row-flash-red 450ms ease-out;
+}
+
+.ob-flash-size-up {
+  animation: ob-size-flash-green 450ms ease-out;
+  border-radius: 2px;
+}
+
+.ob-flash-size-down {
+  animation: ob-size-flash-red 450ms ease-out;
+  border-radius: 2px;
+}

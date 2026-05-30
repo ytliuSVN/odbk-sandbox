@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { formatNumber } from './format'
 import { useOrderBook } from './useOrderBook'
 
@@ -8,24 +9,40 @@ const STATUS_LABEL = {
 } as const
 
 export default function App() {
-  const { view, status } = useOrderBook()
+  const [connectKey, setConnectKey] = useState(0)
+  const { view, status } = useOrderBook(connectKey)
+
+  const reconnect = useCallback(() => {
+    setConnectKey((k) => k + 1)
+  }, [])
 
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
       <div className="w-full max-w-2xl rounded-lg border border-[#2a3b5f] bg-[#182235] p-6">
-
-        <div className="mt-3 flex items-center gap-3 text-sm">
-          <span
-            className={
-              status === 'connected'
-                ? 'text-[#00b15d]'
-                : status === 'connecting'
-                  ? 'text-[#8698aa]'
-                  : 'text-[#FF5B5A]'
-            }
-          >
-            {STATUS_LABEL[status]}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">Order Book - BTCPFC</h1>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <span
+              className={
+                status === 'connected'
+                  ? 'text-[#00b15d]'
+                  : status === 'connecting'
+                    ? 'text-[#8698aa]'
+                    : 'text-[#FF5B5A]'
+              }
+            >
+              {STATUS_LABEL[status]}
+            </span>
+            <button
+              type="button"
+              onClick={reconnect}
+              className="rounded border border-[#8698aa] px-3 py-1.5 text-[#F0F4F8] transition hover:bg-[#1E3059]"
+            >
+              重新連線
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 rounded bg-[#111826] px-3 py-2 text-sm">
@@ -42,13 +59,21 @@ export default function App() {
               <ul className="mt-2 space-y-1 text-sm">
                 {view.bids.map((row) => (
                   <li
-                    key={`bid-${row.price}`}
+                    key={`bid-${row.price}-${row.flashKey ?? 0}`}
                     className="grid grid-cols-4 gap-2"
                   >
                     <span className="text-[#00b15d]">
                       {formatNumber(row.price)}
+                      {row.rowFlash ? ' *' : ''}
                     </span>
-                    <span className="text-right">{formatNumber(row.size)}</span>
+                    <span className="text-right">
+                      {formatNumber(row.size)}
+                      {row.sizeFlash === 'up'
+                        ? ' ↑'
+                        : row.sizeFlash === 'down'
+                          ? ' ↓'
+                          : ''}
+                    </span>
                     <span className="text-right">
                       {formatNumber(row.total)}
                     </span>
@@ -69,13 +94,21 @@ export default function App() {
               <ul className="mt-2 space-y-1 text-sm">
                 {view.asks.map((row) => (
                   <li
-                    key={`ask-${row.price}`}
+                    key={`ask-${row.price}-${row.flashKey ?? 0}`}
                     className="grid grid-cols-4 gap-2"
                   >
                     <span className="text-[#FF5B5A]">
                       {formatNumber(row.price)}
+                      {row.rowFlash ? ' *' : ''}
                     </span>
-                    <span className="text-right">{formatNumber(row.size)}</span>
+                    <span className="text-right">
+                      {formatNumber(row.size)}
+                      {row.sizeFlash === 'up'
+                        ? ' ↑'
+                        : row.sizeFlash === 'down'
+                          ? ' ↓'
+                          : ''}
+                    </span>
                     <span className="text-right">
                       {formatNumber(row.total)}
                     </span>

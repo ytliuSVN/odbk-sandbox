@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  applyDisplayHighlights,
   OrderBookEngine,
+  shouldAcceptPayload,
   type OrderBookPayload,
   type OrderBookView,
 } from './mergeOrderBook'
 
 const WS_URL = 'wss://ws.btse.com/ws/oss/futures'
 const TOPIC = 'update:BTCPFC'
+/** 畫面更新間隔 */
+const RENDER_INTERVAL_MS = 1000
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected'
 
@@ -15,7 +19,7 @@ type WsEnvelope = {
   data?: OrderBookPayload
 }
 
-export function useOrderBook() {
+export function useOrderBook(connectKey: number) {
   const [view, setView] = useState<OrderBookView>({
     bids: [],
     asks: [],
@@ -29,12 +33,41 @@ export function useOrderBook() {
     engineRef.current = new OrderBookEngine()
     setView({ bids: [], asks: [], midPrice: null })
     setStatus('connecting')
-
-    const engine = engineRef.current
+    let engine = engineRef.current
     const ws = new WebSocket(WS_URL)
+    let lastSeqNum: number | null = null
+    const prevBids = new Map<string, string>()
+    const prevAsks = new Map<string, string>()
+    const flashKeys = new Map<string, number>()
 
-    ws.onopen = () => {
-      setStatus('connected')
+    const resetDisplayMemory = () => {
+      prevBids.clear()
+      prevAsks.clear()
+      flashKeys.clear()
+    }
+
+    const publish = () => {
+      const raw = engine.getView()
+      const bids = applyDisplayHighlights(
+        prevBids,
+        raw.bids,
+        flashKeys,
+        'bid',
+      )
+      const asks = applyDisplayHighlights(
+        prevAsks,
+        raw.asks,
+        flashKeys,
+        'ask',
+      )
+      prevBids.clear()
+      prevAsks.clear()
+      for (const row of bids) prevBids.set(row.price, row.size)
+      for (const row of asks) prevAsks.set(row.price, row.size)
+      setView({ ...raw, bids, asks })
+    }
+
+    const subscribe = () => {
       ws.send(
         JSON.stringify({
           op: 'subscribe',
@@ -43,8 +76,63 @@ export function useOrderBook() {
       )
     }
 
+    const resubscribe = () => {
+      lastSeqNum = null
+      resetDisplayMemory()
+      engine = new OrderBookEngine()
+      engineRef.current = engine
+      setView({ bids: [], asks: [], midPrice: null })
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            op: 'unsubscribe',
+            args: [TOPIC],
+          }),
+        )
+        subscribe()
+      }
+    }
+
+    let lastRenderAt = 0
+    let renderTimer: ReturnType<typeof setTimeout> | null = null
+
+    const schedulePublish = (immediate = false) => {
+      const flush = () => {
+        lastRenderAt = Date.now()
+        renderTimer = null
+        publish()
+      }
+
+      if (immediate) {
+        if (renderTimer !== null) {
+          clearTimeout(renderTimer)
+          renderTimer = null
+        }
+        flush()
+        return
+      }
+
+      const elapsed = Date.now() - lastRenderAt
+      if (elapsed >= RENDER_INTERVAL_MS) {
+        if (renderTimer !== null) {
+          clearTimeout(renderTimer)
+          renderTimer = null
+        }
+        flush()
+        return
+      }
+
+      if (renderTimer !== null) return
+
+      renderTimer = setTimeout(flush, RENDER_INTERVAL_MS - elapsed)
+    }
+
+    ws.onopen = () => {
+      setStatus('connected')
+      subscribe()
+    }
+
     ws.onmessage = (event) => {
-      console.log('onmessage', event)
       try {
         const msg = JSON.parse(event.data as string) as WsEnvelope
         const data = msg.data
@@ -56,15 +144,23 @@ export function useOrderBook() {
           return
         }
 
+        if (!shouldAcceptPayload(data, lastSeqNum)) {
+          resubscribe()
+          return
+        }
+
         if (data.type === 'snapshot') {
+          resetDisplayMemory()
           engine.applySnapshot(data)
+          schedulePublish(true)
         } else if (data.type === 'delta') {
           engine.applyDelta(data)
+          schedulePublish()
         } else {
           return
         }
 
-        setView(engine.getView())
+        lastSeqNum = data.seqNum
       } catch {
         // ignore malformed packets
       }
@@ -79,9 +175,10 @@ export function useOrderBook() {
     }
 
     return () => {
+      if (renderTimer !== null) clearTimeout(renderTimer)
       ws.close()
     }
-  }, [])
+  }, [connectKey])
 
   return { view, status }
 }

@@ -2,6 +2,12 @@
 
 A live order book for the BTCPFC perpetual contract. It connects to BTSE over WebSocket, keeps the book in sync, and renders updates in the browser.
 
+## Preview
+
+| Mobile | Desktop |
+| --- | --- |
+| ![Mobile preview](public/iPhone-14-PRO-MAX.png) | ![Desktop preview](public/Macbook-Air.png) |
+
 ## Features
 
 - Top 8 bid and ask levels with price, size, and running total
@@ -54,3 +60,9 @@ The app uses two BTSE WebSocket feeds:
 | --- | --- | --- |
 | Order book | `wss://ws.btse.com/ws/oss/futures` | `update:BTCPFC` |
 | Last price | `wss://ws.btse.com/ws/futures` | `tradeHistoryApi:BTCPFC` |
+
+## Competitor reference
+
+UI and interaction patterns were referenced from:
+
+- [Binance — BTC/USDT Order Book](https://www.binance.com/en/orderbook/BTC_USDT)

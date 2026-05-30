@@ -1,73 +1,56 @@
-# React + TypeScript + Vite
+# BTCPFC Order Book
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A live order book for the BTCPFC perpetual contract. It connects to BTSE over WebSocket, keeps the book in sync, and renders updates in the browser.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Top 8 bid and ask levels with price, size, and running total
+- Depth bars showing how much size is stacked at each level
+- Last traded price with up/down color cues
+- Flash animations when a level is new or the size changes
+- Connection status and a manual reconnect button
+- Auto-resubscribe when updates fall out of sync
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Category | Technology |
+| --- | --- |
+| Framework | React 19 + TypeScript |
+| Build | Vite 8 |
+| Styling | Tailwind CSS 4 |
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Other scripts:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build    # type-check and build for production
+npm run preview  # preview the production build
+npm run lint     # run ESLint
 ```
+
+## Project layout
+
+```
+src/
+├── App.tsx            # app entry
+├── OrderBook.tsx      # order book UI
+├── useOrderBook.ts    # order book WebSocket + UI updates
+├── useLastPrice.ts    # last price WebSocket
+├── mergeOrderBook.ts  # order book logic, depth, flash highlights
+└── format.ts          # number formatting
+```
+
+## Data sources
+
+The app uses two BTSE WebSocket feeds:
+
+| Data | Endpoint | Topic |
+| --- | --- | --- |
+| Order book | `wss://ws.btse.com/ws/oss/futures` | `update:BTCPFC` |
+| Last price | `wss://ws.btse.com/ws/futures` | `tradeHistoryApi:BTCPFC` |

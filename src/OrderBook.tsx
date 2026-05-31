@@ -17,16 +17,16 @@ const LAST_PRICE_TREND_CLASS: Record<
   { text: string; bg: string }
 > = {
   up: {
-    text: 'text-[var(--ob-bid)]',
-    bg: 'bg-[var(--ob-trend-up-bg)]',
+    text: 'text-(--ob-bid)',
+    bg: 'bg-(--ob-trend-up-bg)',
   },
   down: {
-    text: 'text-[var(--ob-ask)]',
-    bg: 'bg-[var(--ob-trend-down-bg)]',
+    text: 'text-(--ob-ask)',
+    bg: 'bg-(--ob-trend-down-bg)',
   },
   same: {
-    text: 'text-[var(--ob-trend-same-text)]',
-    bg: 'bg-[var(--ob-trend-same-bg)]',
+    text: 'text-(--ob-trend-same-text)',
+    bg: 'bg-(--ob-trend-same-bg)',
   },
 }
 
@@ -40,20 +40,20 @@ function QuoteTable({
   side: 'bid' | 'ask'
 }) {
   const priceClass =
-    side === 'bid' ? 'text-[var(--ob-bid)]' : 'text-[var(--ob-ask)]'
+    side === 'bid' ? 'text-(--ob-bid)' : 'text-(--ob-ask)'
   const barClass =
     side === 'bid'
-      ? 'bg-[var(--ob-depth-bid)]'
-      : 'bg-[var(--ob-depth-ask)]'
+      ? 'bg-(--ob-depth-bid)'
+      : 'bg-(--ob-depth-ask)'
 
   return (
     <section className="min-w-0 flex-1">
-      <h2 className="mb-2 text-sm font-medium text-[var(--ob-text-muted)]">
+      <h2 className="mb-2 text-sm font-medium text-(--ob-text-muted)">
         {title}
       </h2>
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
-          <tr className="text-[var(--ob-text-muted)]">
+          <tr className="text-(--ob-text-muted)">
             <th className="pb-2 text-left font-medium">Price</th>
             <th className="pb-2 text-right font-medium">Size</th>
             <th className="pb-2 text-right font-medium">Total</th>
@@ -64,7 +64,7 @@ function QuoteTable({
             <tr>
               <td
                 colSpan={3}
-                className="py-6 text-center text-[var(--ob-text-muted)]"
+                className="py-6 text-center text-(--ob-text-muted)"
               >
                 Waiting for data…
               </td>
@@ -73,7 +73,7 @@ function QuoteTable({
             rows.map((row) => (
               <tr
                 key={`${side}-${row.price}-${row.flashKey ?? 0}`}
-                className="group h-9 hover:bg-[var(--ob-surface-hover)]"
+                className="group h-9 hover:bg-(--ob-surface-hover)"
               >
                 <td colSpan={3} className="p-0 align-middle">
                   <div className="relative flex h-9 items-center px-0">
@@ -84,7 +84,7 @@ function QuoteTable({
                     />
                     {row.rowFlash ? (
                       <div
-                        className={`pointer-events-none absolute inset-0 z-[5] ${
+                        className={`pointer-events-none absolute inset-0 z-5 ${
                           side === 'bid'
                             ? 'ob-flash-row-bid'
                             : 'ob-flash-row-ask'
@@ -137,7 +137,7 @@ function LastPriceBanner({
     <div
       className={`rounded-lg px-4 py-3 text-center ${style.bg} ${className}`}
     >
-      <div className="text-xs text-[var(--ob-text-muted)]">Last Price</div>
+      <div className="text-xs text-(--ob-text-muted)">Last Price</div>
       <div className="mt-1 flex items-center justify-center gap-1">
         <span
           className={`text-2xl font-semibold tabular-nums ${style.text}`}
@@ -172,8 +172,8 @@ export default function OrderBook() {
     trend !== null
       ? LAST_PRICE_TREND_CLASS[trend]
       : {
-          text: 'text-[var(--ob-trend-same-text)]',
-          bg: 'bg-[var(--ob-trend-same-bg)]',
+          text: 'text-(--ob-trend-same-text)',
+          bg: 'bg-(--ob-trend-same-bg)',
         }
 
   return (
@@ -186,10 +186,10 @@ export default function OrderBook() {
           <span
             className={`text-sm ${
               status === 'connected'
-                ? 'text-[var(--ob-bid)]'
+                ? 'text-(--ob-bid)'
                 : status === 'connecting'
-                  ? 'text-[var(--ob-text-muted)]'
-                  : 'text-[var(--ob-ask)]'
+                  ? 'text-(--ob-text-muted)'
+                  : 'text-(--ob-ask)'
             }`}
           >
             {STATUS_LABEL[status]}
@@ -197,7 +197,7 @@ export default function OrderBook() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="rounded border border-[var(--ob-border)] p-1.5 text-[var(--ob-text)] transition hover:bg-[var(--ob-surface-hover)]"
+            className="rounded border border-(--ob-border) p-1.5 text-(--ob-text) transition hover:bg-(--ob-surface-hover)"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
@@ -210,7 +210,7 @@ export default function OrderBook() {
           <button
             type="button"
             onClick={reconnect}
-            className="rounded border border-[var(--ob-border)] px-3 py-1.5 text-sm text-[var(--ob-text)] transition hover:bg-[var(--ob-surface-hover)]"
+            className="rounded border border-(--ob-border) px-3 py-1.5 text-sm text-(--ob-text) transition hover:bg-(--ob-surface-hover)"
           >
             Reconnect
           </button>

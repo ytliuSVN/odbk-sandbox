@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
-import { IoArrowUpOutline } from 'react-icons/io5'
+import { IoArrowUpOutline, IoMoonOutline, IoSunnyOutline } from 'react-icons/io5'
 import { formatNumber } from './format'
 import type { DisplayRow, MidTrend } from './mergeOrderBook'
 import { useLastPrice } from './useLastPrice'
 import { useOrderBook, type ConnectionStatus } from './useOrderBook'
+import { useTheme } from './useTheme'
 
 const STATUS_LABEL: Record<ConnectionStatus, string> = {
   connecting: 'Connecting…',
@@ -16,16 +17,16 @@ const LAST_PRICE_TREND_CLASS: Record<
   { text: string; bg: string }
 > = {
   up: {
-    text: 'text-[#00b15d]',
-    bg: 'bg-[rgba(16,186,104,0.12)]',
+    text: 'text-[var(--ob-bid)]',
+    bg: 'bg-[var(--ob-trend-up-bg)]',
   },
   down: {
-    text: 'text-[#FF5B5A]',
-    bg: 'bg-[rgba(255,90,90,0.12)]',
+    text: 'text-[var(--ob-ask)]',
+    bg: 'bg-[var(--ob-trend-down-bg)]',
   },
   same: {
-    text: 'text-[#F0F4F8]',
-    bg: 'bg-[rgba(134,152,170,0.12)]',
+    text: 'text-[var(--ob-trend-same-text)]',
+    bg: 'bg-[var(--ob-trend-same-bg)]',
   },
 }
 
@@ -38,18 +39,21 @@ function QuoteTable({
   rows: DisplayRow[]
   side: 'bid' | 'ask'
 }) {
-  const priceClass = side === 'bid' ? 'text-[#00b15d]' : 'text-[#FF5B5A]'
+  const priceClass =
+    side === 'bid' ? 'text-[var(--ob-bid)]' : 'text-[var(--ob-ask)]'
   const barClass =
     side === 'bid'
-      ? 'bg-[rgba(16,186,104,0.12)]'
-      : 'bg-[rgba(255,90,90,0.12)]'
+      ? 'bg-[var(--ob-depth-bid)]'
+      : 'bg-[var(--ob-depth-ask)]'
 
   return (
     <section className="min-w-0 flex-1">
-      <h2 className="mb-2 text-sm font-medium text-[#8698aa]">{title}</h2>
+      <h2 className="mb-2 text-sm font-medium text-[var(--ob-text-muted)]">
+        {title}
+      </h2>
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
-          <tr className="text-[#8698aa]">
+          <tr className="text-[var(--ob-text-muted)]">
             <th className="pb-2 text-left font-medium">Price</th>
             <th className="pb-2 text-right font-medium">Size</th>
             <th className="pb-2 text-right font-medium">Total</th>
@@ -58,7 +62,10 @@ function QuoteTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={3} className="py-6 text-center text-[#8698aa]">
+              <td
+                colSpan={3}
+                className="py-6 text-center text-[var(--ob-text-muted)]"
+              >
                 Waiting for data…
               </td>
             </tr>
@@ -66,7 +73,7 @@ function QuoteTable({
             rows.map((row) => (
               <tr
                 key={`${side}-${row.price}-${row.flashKey ?? 0}`}
-                className="group h-9 hover:bg-[#1E3059]"
+                className="group h-9 hover:bg-[var(--ob-surface-hover)]"
               >
                 <td colSpan={3} className="p-0 align-middle">
                   <div className="relative flex h-9 items-center px-0">
@@ -130,7 +137,7 @@ function LastPriceBanner({
     <div
       className={`rounded-lg px-4 py-3 text-center ${style.bg} ${className}`}
     >
-      <div className="text-xs text-[#8698aa]">Last Price</div>
+      <div className="text-xs text-[var(--ob-text-muted)]">Last Price</div>
       <div className="mt-1 flex items-center justify-center gap-1">
         <span
           className={`text-2xl font-semibold tabular-nums ${style.text}`}
@@ -153,6 +160,7 @@ export default function OrderBook() {
   const [connectKey, setConnectKey] = useState(0)
   const { view, status } = useOrderBook(connectKey)
   const { lastPrice, trend } = useLastPrice(connectKey)
+  const { theme, toggleTheme } = useTheme()
 
   const reconnect = useCallback(() => {
     setConnectKey((k) => k + 1)
@@ -163,7 +171,10 @@ export default function OrderBook() {
   const lastPriceStyle =
     trend !== null
       ? LAST_PRICE_TREND_CLASS[trend]
-      : { text: 'text-[#F0F4F8]', bg: 'bg-[rgba(134,152,170,0.12)]' }
+      : {
+          text: 'text-[var(--ob-trend-same-text)]',
+          bg: 'bg-[var(--ob-trend-same-bg)]',
+        }
 
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-4 py-8">
@@ -175,18 +186,31 @@ export default function OrderBook() {
           <span
             className={`text-sm ${
               status === 'connected'
-                ? 'text-[#00b15d]'
+                ? 'text-[var(--ob-bid)]'
                 : status === 'connecting'
-                  ? 'text-[#8698aa]'
-                  : 'text-[#FF5B5A]'
+                  ? 'text-[var(--ob-text-muted)]'
+                  : 'text-[var(--ob-ask)]'
             }`}
           >
             {STATUS_LABEL[status]}
           </span>
           <button
             type="button"
+            onClick={toggleTheme}
+            className="rounded border border-[var(--ob-border)] p-1.5 text-[var(--ob-text)] transition hover:bg-[var(--ob-surface-hover)]"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? (
+              <IoSunnyOutline className="text-lg" />
+            ) : (
+              <IoMoonOutline className="text-lg" />
+            )}
+          </button>
+          <button
+            type="button"
             onClick={reconnect}
-            className="rounded border border-[#8698aa] px-3 py-1.5 text-sm text-[#F0F4F8] transition hover:bg-[#1E3059]"
+            className="rounded border border-[var(--ob-border)] px-3 py-1.5 text-sm text-[var(--ob-text)] transition hover:bg-[var(--ob-surface-hover)]"
           >
             Reconnect
           </button>

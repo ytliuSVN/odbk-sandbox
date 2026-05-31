@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { IoArrowUpOutline } from 'react-icons/io5'
 import { formatNumber } from './format'
 import type { DisplayRow, MidTrend } from './mergeOrderBook'
 import { useLastPrice } from './useLastPrice'
@@ -117,10 +118,12 @@ function QuoteTable({
 function LastPriceBanner({
   lastPriceText,
   style,
+  trend,
   className = '',
 }: {
   lastPriceText: string
   style: { text: string; bg: string }
+  trend: MidTrend | null
   className?: string
 }) {
   return (
@@ -128,10 +131,19 @@ function LastPriceBanner({
       className={`rounded-lg px-4 py-3 text-center ${style.bg} ${className}`}
     >
       <div className="text-xs text-[#8698aa]">Last Price</div>
-      <div
-        className={`mt-1 text-2xl font-semibold tabular-nums ${style.text}`}
-      >
-        {lastPriceText}
+      <div className="mt-1 flex items-center justify-center gap-1">
+        <span
+          className={`text-2xl font-semibold tabular-nums ${style.text}`}
+        >
+          {lastPriceText}
+        </span>
+        {trend === 'up' ? (
+          <IoArrowUpOutline className={`text-xl ${style.text}`} />
+        ) : trend === 'down' ? (
+          <IoArrowUpOutline
+            className={`rotate-180 text-xl ${style.text}`}
+          />
+        ) : null}
       </div>
     </div>
   )
@@ -184,6 +196,7 @@ export default function OrderBook() {
       <LastPriceBanner
         lastPriceText={lastPriceText}
         style={lastPriceStyle}
+        trend={trend}
         className="mb-4 hidden lg:block"
       />
 
@@ -192,6 +205,7 @@ export default function OrderBook() {
         <LastPriceBanner
           lastPriceText={lastPriceText}
           style={lastPriceStyle}
+          trend={trend}
           className="lg:hidden"
         />
         <QuoteTable title="Bids" rows={view.bids} side="bid" />

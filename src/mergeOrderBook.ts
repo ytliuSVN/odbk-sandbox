@@ -21,7 +21,6 @@ export type DisplayRow = {
 export type OrderBookView = {
   bids: DisplayRow[]
   asks: DisplayRow[]
-  midPrice: number | null
 }
 
 export type MidTrend = 'up' | 'down' | 'same'
@@ -97,17 +96,9 @@ export class OrderBookEngine {
   }
 
   getView(): OrderBookView {
-    const bids = buildSideRows(this.bids, 'bid')
-    const asks = buildSideRows(this.asks, 'ask')
-    const bestBid = bids[0] ? parseFloat(bids[0].price) : null
-    const bestAsk = asks[0] ? parseFloat(asks[0].price) : null
-    const midPrice =
-      bestBid !== null && bestAsk !== null ? (bestBid + bestAsk) / 2 : null
-
     return {
-      bids,
-      asks,
-      midPrice,
+      bids: buildSideRows(this.bids, 'bid'),
+      asks: buildSideRows(this.asks, 'ask'),
     }
   }
 }

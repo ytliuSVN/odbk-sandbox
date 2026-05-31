@@ -66,3 +66,5 @@ The app uses two BTSE WebSocket feeds:
 UI and interaction patterns were referenced from:
 
 - [Binance — BTC/USDT Order Book](https://www.binance.com/en/orderbook/BTC_USDT)
+- [BTSE — BTC-PERP Futures](https://www.btse.com/en/futures/BTC-PERP)
+- [OKX — BTC/USDT Perpetual Swap](https://www.okx.com/trade-swap/btc-usdt-swap#workspaceId=1780153207445)

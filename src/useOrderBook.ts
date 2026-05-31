@@ -22,7 +22,6 @@ type WsEnvelope = {
 const EMPTY_ORDER_BOOK_VIEW: OrderBookView = {
   bids: [],
   asks: [],
-  midPrice: null,
 }
 
 export function useOrderBook(connectKey: number) {

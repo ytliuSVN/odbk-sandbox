@@ -6,7 +6,8 @@ A live order book for the BTCPFC perpetual contract. It connects to BTSE over We
 
 | Mobile | Desktop |
 | --- | --- |
-| ![Mobile preview](public/iPhone-14-PRO-MAX.png) | ![Desktop preview](public/Macbook-Air.png) |
+| ![Mobile preview (dark)](public/iPhone-14-PRO-MAX.png) | ![Desktop preview (dark)](public/Macbook-Air.png) |
+| ![Mobile preview (light)](public/iPhone-14-PRO-light.png) | ![Desktop preview (light)](public/Macbook-Air-light.png) |
 
 ## Features
 
